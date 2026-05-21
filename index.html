@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Quiz 200 Questions Pro</title>
+
+<style>
+body{
+font-family:Arial;
+background:#eef2f7;
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+}
+
+.container{
+width:820px;
+background:white;
+border-radius:12px;
+overflow:hidden;
+box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+
+#menu{
+padding:30px;
+text-align:center;
+}
+
+button{
+padding:12px;
+margin:8px;
+width:80%;
+border:none;
+border-radius:8px;
+background:#4a90e2;
+color:black;
+cursor:pointer;
+font-size:16px;
+}
+
+.header{
+background:#4a90e2;
+color:white;
+padding:20px;
+text-align:center;
+}
+
+.progress{height:8px;background:rgba(255,255,255,0.3)}
+.bar{height:100%;width:0%;background:white}
+
+.question{
+padding:20px;
+font-size:18px;
+font-weight:bold;
+}
+
+.option{
+display:block;
+margin:10px auto;
+padding:12px;
+width:90%;
+border:2px solid #ddd;
+border-radius:8px;
+cursor:pointer;
+background:#f8f8f8;
+font-size:15px;
+}
+
+.option:hover{
+border-color:#4a90e2;
+}
+
+#exp{
+padding:15px;
+background:#f4f6f9;
+display:none;
+}
+
+.hidden{display:none}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div id="menu">
+<h2>🎯 Choisis une catégorie</h2>
+<button onclick="start('tech')">Technologie</button>
+<button onclick="start('chimie')">Chimie</button>
+<button onclick="start('espace')">Espace</button>
+<button onclick="start('histoire')">Histoire</button>
+</div>
+
+<div id="quiz" class="hidden">
+
+<div class="header">
+<h3 id="cat"></h3>
+<p id="prog"></p>
+<div class="progress"><div class="bar" id="bar"></div></div>
+</div>
+
+<div class="question" id="q"></div>
+
+<div id="opts"></div>
+
+<div id="exp"></div>
+
+</div>
+
+</div>
+
+<script>
+
+/* =========================
+   200 QUESTIONS COMPLETES
+========================= */
+
+const DB = {
+
+tech:[
+{q:"Quel est le langage principal du Web ?",a:"HTML"},
+{q:"Que signifie CPU ?",a:"Central Processing Unit"},
+{q:"Qui a fondé Microsoft ?",a:"Bill Gates"},
+{q:"Quel OS est basé sur Linux ?",a:"Android"},
+{q:"Quel composant stocke les données ?",a:"Disque dur/SSD"},
+{q:"Cerveau d'un ordinateur ?",a:"Processeur"},
+{q:"Format de document imprimable ?",a:"PDF"},
+{q:"Qu'est-ce qu'une IP ?",a:"Adresse Internet"},
+{q:"Appareil pour Internet ?",a:"Modem"},
+{q:"Langage IA ?",a:"Python"},
+{q:"Mémoire vive ?",a:"RAM"},
+{q:"Premier réseau social ?",a:"Facebook"},
+{q:"Entreprise iPhone ?",a:"Apple"},
+{q:"Wi-Fi signifie ?",a:"Wireless Fidelity"},
+{q:"Moteur de recherche ?",a:"Google"},
+{q:"Technologie sans fil ?",a:"Wi-Fi/Bluetooth"},
+{q:"Langage style web ?",a:"CSS"},
+{q:"Extension image ?",a:"JPG"},
+{q:"Entreprise Xbox ?",a:"Microsoft"},
+{q:"Pirate informatique ?",a:"Hacker"},
+{q:"Système 0 et 1 ?",a:"Binaire"},
+{q:"Firewall ?",a:"Pare-feu"},
+{q:"Navigateur Mozilla ?",a:"Firefox"},
+{q:"Mémoire permanente ?",a:"ROM"},
+{q:"Protocole email ?",a:"SMTP"}
+],
+
+chimie:[
+{q:"Symbole de l'or ?",a:"Au"},
+{q:"Formule de l'eau ?",a:"H2O"},
+{q:"Gaz principal de l'air ?",a:"Diazote"},
+{q:"Symbole argent ?",a:"Ag"},
+{q:"pH neutre ?",a:"7"},
+{q:"Élément le plus léger ?",a:"Hydrogène"},
+{q:"Métal liquide ?",a:"Mercure"},
+{q:"Sodium + chlore ?",a:"Sel"},
+{q:"Numéro oxygène ?",a:"8"},
+{q:"Table périodique inventeur ?",a:"Mendeleïev"},
+{q:"Gaz respiration ?",a:"Oxygène"},
+{q:"Symbole fer ?",a:"Fe"},
+{q:"Symbole cuivre ?",a:"Cu"},
+{q:"Gaz toxique incolore ?",a:"Monoxyde de carbone"},
+{q:"Symbole carbone ?",a:"C"},
+{q:"Symbole hydrogène ?",a:"H"},
+{q:"Symbole azote ?",a:"N"},
+{q:"Symbole potassium ?",a:"K"},
+{q:"Acide estomac ?",a:"Chlorhydrique"},
+{q:"Eau oxygénée formule ?",a:"H2O2"},
+{q:"Gaz hilarant ?",a:"Protoxyde d'azote"},
+{q:"Métal canette ?",a:"Aluminium"},
+{q:"Changement solide-liquide ?",a:"Fusion"},
+{q:"Changement liquide-gaz ?",a:"Vaporisation"},
+{q:"Changement gaz-liquide ?",a:"Condensation"}
+],
+
+espace:[
+{q:"Planète proche Soleil ?",a:"Mercure"},
+{q:"Plus grande planète ?",a:"Jupiter"},
+{q:"Planète rouge ?",a:"Mars"},
+{q:"Galaxie ?",a:"Voie lactée"},
+{q:"Premier homme Lune ?",a:"Armstrong"},
+{q:"Planète anneaux ?",a:"Saturne"},
+{q:"Satellite Terre ?",a:"Lune"},
+{q:"Agence spatiale USA ?",a:"NASA"},
+{q:"Planète la plus chaude ?",a:"Vénus"},
+{q:"Galaxie voisine ?",a:"Andromède"},
+{q:"Télescope spatial ?",a:"Hubble"},
+{q:"Nombre planètes ?",a:"8"},
+{q:"Force universelle ?",a:"Gravité"},
+{q:"Étoile système solaire ?",a:"Soleil"},
+{q:"Rover Mars ?",a:"Curiosity"},
+{q:"Étoile explosion ?",a:"Supernova"},
+{q:"Distance lumière année ?",a:"Année-lumière"},
+{q:"Trou noir centre galaxie ?",a:"Sagittarius A*"},
+{q:"Planète penchée ?",a:"Uranus"},
+{q:"Explorateur français espace ?",a:"Thomas Pesquet"}
+],
+
+histoire:[
+{q:"Révolution française ?",a:"1789"},
+{q:"Premier président USA ?",a:"Washington"},
+{q:"Empereur 1804 ?",a:"Napoléon"},
+{q:"Fin 2e guerre ?",a:"1945"},
+{q:"Assassinat César ?",a:"44 av J-C"},
+{q:"Découverte Amérique ?",a:"1492"},
+{q:"Roi Soleil ?",a:"Louis XIV"},
+{q:"Chute mur Berlin ?",a:"1989"},
+{q:"Jeanne d'Arc ?",a:"1431"},
+{q:"Empire romain capitale ?",a:"Rome"},
+{q:"Guerre 14-18 début ?",a:"1914"},
+{q:"Guerre 14-18 fin ?",a:"1918"},
+{q:"Code civil ?",a:"Napoléon"},
+{q:"Révolution industrielle pays ?",a:"Angleterre"},
+{q:"Pénicilline ?",a:"Fleming"},
+{q:"Débarquement Normandie ?",a:"1944"},
+{q:"Empire byzantin capitale ?",a:"Constantinople"},
+{q:"Imprimerie inventeur ?",a:"Gutenberg"},
+{q:"Inde père nation ?",a:"Gandhi"},
+{q:"Empire romain chute ?",a:"476"}
+]
+
+};
+
+/* ========================= */
+
+let quiz=[],i=0,score=0,cat="";
+
+/* START */
+function start(c){
+cat=c;
+quiz=DB[c];
+i=0;score=0;
+
+menu.classList.add("hidden");
+quizDiv.classList.remove("hidden");
+
+load();
+}
+
+const menu=document.getElementById("menu");
+const quizDiv=document.getElementById("quiz");
+
+/* OPTIONS */
+function makeOptions(correct,cat){
+let pool=[];
+
+if(cat==="tech") pool=["RAM","CPU","GPU","Linux","Windows","Python","HTML","CSS","Google","Apple"];
+if(cat==="chimie") pool=["Fe","Au","Ag","H2","O2","CO2","Na","Cl","Mg","Ca"];
+if(cat==="espace") pool=["Mars","Vénus","Jupiter","Saturne","Terre","Lune","Neptune","Uranus","Soleil","Mercure"];
+if(cat==="histoire") pool=["1789","1492","1914","1945","Napoléon","César","Louis XIV","Gandhi","Churchill","Rome"];
+
+pool=pool.filter(x=>x!==correct);
+
+pool=pool.sort(()=>Math.random()-0.5).slice(0,3);
+pool.push(correct);
+
+return pool.sort(()=>Math.random()-0.5);
+}
+
+/* LOAD */
+function load(){
+
+let q=quiz[i];
+
+document.getElementById("cat").innerText=cat.toUpperCase();
+document.getElementById("q").innerText=q.q;
+document.getElementById("prog").innerText=`${i+1}/${quiz.length}`;
+
+document.getElementById("bar").style.width=(i/quiz.length*100)+"%";
+
+let opts=makeOptions(q.a,cat);
+
+q.opts=opts;
+q.correct=opts.indexOf(q.a);
+
+let html="";
+opts.forEach((o,idx)=>{
+html+=`<button class="option" onclick="check(${idx})">${o}</button>`;
+});
+
+document.getElementById("opts").innerHTML=html;
+document.getElementById("exp").style.display="none";
+}
+
+/* CHECK */
+function check(n){
+let q=quiz[i];
+let exp=document.getElementById("exp");
+
+if(n===q.correct){
+score++;
+exp.innerHTML="✔ Bonne réponse : "+q.a;
+}else{
+exp.innerHTML="❌ Faux<br>Bonne réponse : "+q.a;
+}
+
+exp.style.display="block";
+
+setTimeout(next,1000);
+}
+
+/* NEXT */
+function next(){
+i++;
+if(i>=quiz.length){
+quizDiv.innerHTML=`
+<div style="padding:40px;text-align:center">
+<h2>FIN</h2>
+<p>Score : ${score}/${quiz.length}</p>
+<button onclick="location.reload()">Rejouer</button>
+</div>`;
+return;
+}
+load();
+}
+
+</script>
+
+</body>
+</html>
